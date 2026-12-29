@@ -1,0 +1,106 @@
+name: Build RetroRenderer
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to this repository's GitHub Pages after verification
+        type: boolean
+        required: true
+        default: false
+  schedule:
+    - cron: '23 1,13 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retro-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository != 'StoriedFrisk/StoriedFrisk.github.io' &&
+      (github.event_name == 'workflow_dispatch' || vars.RETRO_AUTO_SYNC == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: StoriedFrisk/StoriedFrisk.github.io
+          ref: main
+          path: upstream
+          persist-credentials: false
+      - name: Compare the deployed blog and renderer revisions
+        id: plan
+        env:
+          WANT_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          revision="$GITHUB_SHA/$(git -C upstream rev-parse HEAD)"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/retro-version.txt"
+            deployed=$(curl -fsS --max-time 15 "$url" || true)
+            if [[ "$deployed" == "$revision" ]]; then
+              echo "Already published. Skipping build."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          if [[ "$WANT_PUBLISH" == "true" && "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v7
+        if: steps.plan.outputs.skip != 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies and Chinese fonts
+        if: steps.plan.outputs.skip != 'true'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Render and verify
+        if: steps.plan.outputs.skip != 'true'
+        env:
+          REVISION: ${{ steps.plan.outputs.revision }}
+        run: |
+          python -m unittest -v
+          python build.py upstream --out compiled
+          python check.py compiled upstream
+          printf '%s\n' "$REVISION" > compiled/retro-version.txt
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.skip != 'true' && github.event_name == 'workflow_dispatch'
+        with:
+          name: retro-static
+          path: compiled/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 5
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.plan.outputs.publish == 'true'
+        with:
+          path: compiled
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

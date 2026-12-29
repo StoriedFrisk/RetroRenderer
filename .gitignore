@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+dist*/
+compiled/
+upstream/
+*-assets.json
+*-report.json

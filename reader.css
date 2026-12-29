@@ -1,0 +1,34 @@
+body{max-width:100%;margin:0 auto;background:#edf3f7;color:#30465a;font:15px/1.8 "Microsoft YaHei",sans-serif;word-wrap:break-word}
+a{color:#12648c;text-decoration:none}
+a:focus,a:hover{color:#b44d29;text-decoration:underline}
+img{max-width:100%;display:block;border:0;margin:auto}
+.nav,.bar,.foot{text-align:center;background:white;padding:4px 0}
+.nav a,.bar a,.foot a{display:inline-block;padding:4px 8px}
+.nav{border-bottom:2px solid #73bcdd}
+.bar{margin:8px 0;color:#52748e}
+.foot{font-size:13px;color:#617687;margin-top:10px;padding-bottom:10px}
+.paper,.guide{padding:12px 16px;background:white;margin:10px auto;max-width:680px;border-radius:8px}
+.paper{line-height:1.95}
+.guide{padding:9px 12px;min-height:52px;font-size:14px}
+.guide .avatar{display:block;overflow:hidden;width:50px;height:50px;float:left;margin:1px 12px 0 0;border-radius:25px}
+h1,h2,h3{font-size:20px;line-height:1.55;color:#294c65;margin:10px 0}
+h2{font-size:18px}h3{font-size:16px}
+hr{border:0;border-top:1px dashed #9ecde3;margin:22px 0}
+p{margin:12px 0}
+.note,.date{font-size:13px;color:#51687c}
+.note{text-align:center;padding:5px}
+.date{margin-right:10px}
+.chip,.toc a{display:block;margin:6px 0;background:#ecf5fa;padding:6px 10px;border-left:3px solid #77beda}
+.toc a{font-size:14px}
+pre,code{white-space:pre-wrap;word-break:break-all;background:#e5eef3}
+pre,blockquote{padding:8px;margin:8px 0}
+blockquote{border-left:4px solid #77beda}
+.paper img{max-width:100%;height:auto}
+.media{font-size:14px;word-break:break-all}
+.night{background:#101822;color:#ced8df}
+.night .nav,.night .bar,.night .foot,.night .paper,.night .guide{background:#1b2734;color:#c5d4df}
+.night a{color:#94d4f2}
+.night .chip,.night .toc a,.night pre,.night code{background:#243546}
+.night .note,.night .date{color:#b0c4d4}
+.night h1,.night h2,.night h3{color:#ebf2fa}
+.guide .avatar img{max-width:none}
