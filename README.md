@@ -1,6 +1,27 @@
-# 地灵殿的书架 · RetroRenderer 0.2
+# 地灵殿的书架 · RetroRenderer 0.2.1
 
 从 Hexo / Butterfly 的已生成网页制作 3DS 与 Wii U 用的静态阅读站。日常仍按原来的方式发布博客。兼容站放在独立仓库，电脑和 NAS 关机后也能访问。这里只包含渲染工具，不包含 Hexo 源码或任何登录信息。
+
+## Old 3DS 修复版 0.2.1
+
+本次仅在原版静态站通过检查后追加一次转换。保留原有入口和阅读页码。3DS 的正文、文章卡片和封面按原宽度重新编码为非渐进 JPEG，每片最多 320 × 240 像素、23,000 字节。默认把图片放进 HTML，分图版使用独立文件。原首页横幅和头像沿用旧版加载方式，卡片有额外文字链接。Wii U 的文件不变。
+
+### 从已有 0.2 仓库升级
+
+将 compat.py、rebuild.ps1、README.md 与 .github/workflows/retro.yml 复制到原来的 RetroRenderer 仓库并保留相对目录。若已自定义工作流，只需在 python check.py compiled upstream 通过后增加一行同样缩进的 python compat.py compiled。不要重新运行 git init。
+
+```powershell
+git add compat.py rebuild.ps1 README.md .github/workflows/retro.yml
+git diff --cached --stat
+git commit -m "Add embedded and external JPEG readers for Old 3DS"
+git push
+```
+
+Actions → Build RetroRenderer → Run workflow → main → 勾选 publish。若直接托管静态文件，使用新版静态站包整体替换原发布内容。对手工构建的全新 0.2 输出，可以在 check.py 之后运行一次 compat.py，勿重复转换。转换后会自动检查两种模式的图片字节和链接，旧 check.py 只适用于转换前。
+
+### 测试
+
+访问 /RetroRenderer/3ds/probe.html。A 为外部图片，B 为相同内容的内嵌图片，C 单独打开该 JPEG。只有 B 显示就使用默认模式。只有 A 显示就点“换分图”，也可以直接收藏 /RetroRenderer/3ds/eindex.html。若 A 与 B 都正常但文章仍异常，请记录 C 的结果及出错文章页码。若没有测图按钮，先查看 Actions 是否部署成功并刷新缓存。
 
 ## 建议部署方式
 
@@ -14,9 +35,9 @@
 Set-Location 'H:\RetroRenderer'
 Get-Item .\build.py, .\.github\workflows\retro.yml
 git init -b main
-git add .github/workflows/retro.yml .gitignore README.md build.py catalog.py render.py check.py test_renderer.py extras.js reader.css requirements.txt rebuild.ps1
+git add .github/workflows/retro.yml .gitignore README.md build.py catalog.py render.py check.py compat.py test_renderer.py extras.js reader.css requirements.txt rebuild.ps1
 git status --short
-git commit -m "Build RetroRenderer 0.2 for 3DS and Wii U"
+git commit -m "Build RetroRenderer 0.2.1 for 3DS and Wii U"
 git remote add origin https://github.com/StoriedFrisk/RetroRenderer.git
 git push -u origin main
 ```
@@ -60,6 +81,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest -v
 .\.venv\Scripts\python.exe build.py 'H:\update\public' --out dist-local
 .\.venv\Scripts\python.exe check.py dist-local 'H:\update\public'
+.\.venv\Scripts\python.exe compat.py dist-local
 ```
 
 输出目录需为空或尚不存在。脚本默认使用带时间戳的目录。部署时只使用输出目录里面的内容。同级文件 *-assets.json 列出外部图片，*-report.json 给出每篇的页数与切片数，二者都不需要发布。仅处理可信的本站构建产物。
@@ -79,7 +101,7 @@ py -3 -m venv .venv
 
 [Pages 发布来源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [工作流权限](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [手动运行](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [定时触发](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
-## 本次样站核验
+## 转换前的 0.2 样站核验
 
 | 项目 | 3DS | Wii U |
 | --- | ---: | ---: |

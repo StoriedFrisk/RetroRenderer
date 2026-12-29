@@ -19,4 +19,6 @@ $dest='dist-'+(Get-Date -Format 'yyyyMMdd-HHmmss')
 Test-RetroExit
 & $python check.py $dest $Public
 Test-RetroExit
+& $python compat.py $dest
+Test-RetroExit
 Write-Output "Verified: $PSScriptRoot\$dest\index.html"
